@@ -1,0 +1,236 @@
+{
+  "provenance": "measured",
+  "provenance_note": "Bu dosya bu makinede GERCEK olarak calistirilmis bir olcumdur. Ornek/simule veri degildir.",
+  "tool": "benchmark_baseline.py",
+  "tool_version": "1.0.0",
+  "lab": "RTX3060 GPU Unlock Lab",
+  "label": "stok",
+  "timestamp": "2026-10-28T03:44:03",
+  "timestamp_local": "2026-10-28 03:44:03",
+  "state": {
+    "aciklama": "Olcum anindaki GPU durumu. 'stok' = unlock uygulanmamis.",
+    "etiket": "stok"
+  },
+  "protocol": {
+    "gemm": "cuBLAS cublasGemmEx, opA=opB=N, kare matris",
+    "size": 4096,
+    "iters": 30,
+    "warmup": 5,
+    "flop_formul": "2*m*n*k",
+    "istatistik": "medyan (aykiri degerlere dayanikli)"
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "dlls": {
+      "cudart": "cudart64_13.dll",
+      "cublas": "cublas64_13.dll",
+      "cublasLt": "cublasLt64_13.dll",
+      "nvml": "nvml.dll"
+    },
+    "cublas_version": 130000,
+    "vram_total_mib": 12288,
+    "vram_bos_mib": 11241,
+    "cuda_device_sayisi": 1,
+    "nvml": {
+      "aktif": true,
+      "hata": "",
+      "gpu_adi": "NVIDIA GeForce RTX 3060"
+    },
+    "nvidia_smi": {
+      "mevcut": true,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 3060",
+        "driver_version": "621.01",
+        "vbios_version": "94.06.25.00.87",
+        "pci.device_id": "0x250410DE",
+        "pci.sub_device_id": "0x397D1462",
+        "memory.total": "12288",
+        "power.limit": "170.00",
+        "power.max_limit": "170.00",
+        "temperature.gpu": "37.78",
+        "pcie.link.gen.current": "4",
+        "pcie.link.width.current": "16",
+        "clocks.current.sm": "2085"
+      }
+    }
+  },
+  "results": [
+    {
+      "ad": "fp16_fp32acc",
+      "durum": "tamam",
+      "aciklama": "FP16 girdi + FP32 biriktirme (ASIL YOL - unlock'tan etkilenir)",
+      "rol": "primary",
+      "boyut": 4096,
+      "tur_sayisi": 30,
+      "flop": 137438953472,
+      "sure_ms": {
+        "medyan": 4.994,
+        "en_iyi": 4.925,
+        "en_kotu": 5.995,
+        "std": 0.371
+      },
+      "tflops": {
+        "medyan": 27.52,
+        "en_iyi": 27.9
+      },
+      "vram_mib": 128,
+      "doldurma": "numpy fp16",
+      "nvml": {
+        "power_w": {
+          "ortalama": 48.5,
+          "en_yuksek": 48.5,
+          "ornek_sayisi": 2
+        },
+        "temp_c": {
+          "ortalama": 38,
+          "en_yuksek": 38,
+          "ornek_sayisi": 2
+        },
+        "clock_sm_mhz": {
+          "ortalama": 2085,
+          "en_yuksek": 2085,
+          "ornek_sayisi": 2
+        },
+        "util_gpu": {
+          "ortalama": 5,
+          "en_yuksek": 5,
+          "ornek_sayisi": 2
+        }
+      }
+    },
+    {
+      "ad": "bf16_fp32acc",
+      "durum": "tamam",
+      "aciklama": "BF16 girdi + FP32 biriktirme (ASIL YOL - unlock'tan etkilenir)",
+      "rol": "primary",
+      "boyut": 4096,
+      "tur_sayisi": 30,
+      "flop": 137438953472,
+      "sure_ms": {
+        "medyan": 4.99,
+        "en_iyi": 4.931,
+        "en_kotu": 5.916,
+        "std": 0.396
+      },
+      "tflops": {
+        "medyan": 27.54,
+        "en_iyi": 27.87
+      },
+      "vram_mib": 128,
+      "doldurma": "numpy bf16",
+      "nvml": {
+        "power_w": {
+          "ortalama": 60.52,
+          "en_yuksek": 60.52,
+          "ornek_sayisi": 2
+        },
+        "temp_c": {
+          "ortalama": 39,
+          "en_yuksek": 39,
+          "ornek_sayisi": 2
+        },
+        "clock_sm_mhz": {
+          "ortalama": 2085,
+          "en_yuksek": 2085,
+          "ornek_sayisi": 2
+        },
+        "util_gpu": {
+          "ortalama": 6,
+          "en_yuksek": 6,
+          "ornek_sayisi": 2
+        }
+      }
+    },
+    {
+      "ad": "fp16_fp16acc",
+      "durum": "tamam",
+      "aciklama": "FP16 girdi + FP16 biriktirme (KONTROL - degismemeli)",
+      "rol": "control",
+      "boyut": 4096,
+      "tur_sayisi": 30,
+      "flop": 137438953472,
+      "sure_ms": {
+        "medyan": 0.098,
+        "en_iyi": 0.098,
+        "en_kotu": 0.381,
+        "std": 0.061
+      },
+      "tflops": {
+        "medyan": 1396.74,
+        "en_iyi": 1408.19
+      },
+      "vram_mib": 96,
+      "doldurma": "numpy fp16",
+      "nvml": {
+        "power_w": {
+          "ortalama": 68.99,
+          "en_yuksek": 68.99,
+          "ornek_sayisi": 1
+        },
+        "temp_c": {
+          "ortalama": 42,
+          "en_yuksek": 42,
+          "ornek_sayisi": 1
+        },
+        "clock_sm_mhz": {
+          "ortalama": 2085,
+          "en_yuksek": 2085,
+          "ornek_sayisi": 1
+        },
+        "util_gpu": {
+          "ortalama": 99,
+          "en_yuksek": 99,
+          "ornek_sayisi": 1
+        }
+      }
+    },
+    {
+      "ad": "fp32",
+      "durum": "tamam",
+      "aciklama": "Saf FP32 GEMM, TF32 kapali (KONTROL - degismemeli)",
+      "rol": "control",
+      "boyut": 4096,
+      "tur_sayisi": 30,
+      "flop": 137438953472,
+      "sure_ms": {
+        "medyan": 18.395,
+        "en_iyi": 18.095,
+        "en_kotu": 19.709,
+        "std": 0.331
+      },
+      "tflops": {
+        "medyan": 7.47,
+        "en_iyi": 7.6
+      },
+      "vram_mib": 192,
+      "doldurma": "numpy fp32",
+      "nvml": {
+        "power_w": {
+          "ortalama": 79.18,
+          "en_yuksek": 102.06,
+          "ornek_sayisi": 6
+        },
+        "temp_c": {
+          "ortalama": 43.33,
+          "en_yuksek": 46,
+          "ornek_sayisi": 6
+        },
+        "clock_sm_mhz": {
+          "ortalama": 1859.67,
+          "en_yuksek": 2085,
+          "ornek_sayisi": 6
+        },
+        "util_gpu": {
+          "ortalama": 68.67,
+          "en_yuksek": 99,
+          "ornek_sayisi": 6
+        }
+      }
+    }
+  ],
+  "uyarilar": [],
+  "fixture_note": "Intentionally kept INVALID run: fp16_fp16acc reports ~1396 TFLOPS, physically impossible on this GPU. Used as a negative test.",
+  "fixture_source_file": "benchmark_baseline_stok_20261028-034403.json"
+}

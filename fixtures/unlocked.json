@@ -1,0 +1,382 @@
+{
+  "provenance": "measured",
+  "provenance_note": "Bu dosya bu makinede GERCEK olarak calistirilmis bir olcumdur. Ornek/simule veri degildir.",
+  "provenance_detail": {
+    "betik_dosyasi": "benchmark_baseline.py",
+    "betik_sha256": "36ca787648f561ddefc79c8188debfc37314a32bb54ca714165f33f00a22d0b9",
+    "betik_boyut": 50628,
+    "tool_version": "1.0.0"
+  },
+  "tool": "benchmark_baseline.py",
+  "tool_version": "1.0.0",
+  "lab": "RTX3060 GPU Unlock Lab",
+  "label": "unlock-tam",
+  "timestamp": "2026-11-13T13:43:57",
+  "timestamp_local": "2026-11-13 13:43:57",
+  "state": {
+    "aciklama": "Olcum anindaki GPU durumu. 'stok' = unlock uygulanmamis.",
+    "etiket": "unlock-tam"
+  },
+  "protocol": {
+    "gemm": "cuBLAS cublasGemmEx, opA=opB=N, kare matris",
+    "size": 4096,
+    "iters": 30,
+    "warmup": 5,
+    "flop_formul": "2*m*n*k",
+    "istatistik": "medyan (aykiri degerlere dayanikli)",
+    "zamanlama": "time.perf_counter + cudaDeviceSynchronize (olay tabanli degil)",
+    "test_verisi": "deterministik tam sayi 1..7 (fp16/bf16/fp32'de birebir)",
+    "sayisal_dogrulama": {
+      "yontem": "256^3 GEMM sonucu numpy float64 referansiyla karsilastirildi",
+      "tolerans_fp32_out": {
+        "max_rel": 0.0002,
+        "mean_rel": 0.00002,
+        "checksum": 0.00002
+      },
+      "tolerans_dusuk_hassasiyet_out": {
+        "max_rel": 0.02,
+        "mean_rel": 0.002,
+        "checksum": 0.002
+      },
+      "dogrulanan_yollar": [
+        "fp16_fp32acc",
+        "bf16_fp32acc",
+        "tf32",
+        "fp16_fp16acc",
+        "fp32"
+      ]
+    }
+  },
+  "tf32_testi": {
+    "test_boyutu": 128,
+    "fast_tf32_bagil_hata": 0.00021749,
+    "legacy_mathmode_bagil_hata": 0.00021749,
+    "fast_ile_legacy_arasindaki_bagil_fark": 0,
+    "fast_tf32_calisiyor": true,
+    "legacy_yol_tf32_veriyor": true,
+    "destekleniyor": true,
+    "aciklama": "fast_tf32_bagil_hata ~1e-3 ise gercek TF32 calisiyor demektir; 0 ise TF32 uygulanmiyor (saf fp32 gibi davraniyor)."
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "dlls": {
+      "cudart": "cudart64_13.dll",
+      "cublas": "cublas64_13.dll",
+      "cublasLt": "cublasLt64_13.dll",
+      "nvml": "nvml.dll"
+    },
+    "cublas_version": 130000,
+    "vram_total_mib": 12288,
+    "vram_bos_mib": 11241,
+    "cuda_device_sayisi": 1,
+    "nvml": {
+      "aktif": true,
+      "hata": "",
+      "gpu_adi": "NVIDIA GeForce RTX 3060"
+    },
+    "nvidia_smi": {
+      "mevcut": true,
+      "gpu": {
+        "name": "NVIDIA GeForce RTX 3060",
+        "driver_version": "621.01",
+        "vbios_version": "94.06.25.00.87",
+        "pci.device_id": "0x250410DE",
+        "pci.sub_device_id": "0x397D1462",
+        "memory.total": "12288",
+        "power.limit": "170.00",
+        "power.max_limit": "170.00",
+        "temperature.gpu": "35.44",
+        "pcie.link.gen.current": "4",
+        "pcie.link.width.current": "16",
+        "clocks.current.sm": "1807"
+      }
+    }
+  },
+  "results": [
+    {
+      "ad": "fp16_fp32acc",
+      "durum": "tamam",
+      "aciklama": "FP16 girdi + FP32 biriktirme (ASIL YOL - unlock'tan etkilenir)",
+      "rol": "primary",
+      "boyut": 4096,
+      "tur_sayisi": 30,
+      "flop": 137438953472,
+      "sure_ms": {
+        "medyan": 3.067,
+        "en_iyi": 2.961,
+        "en_kotu": 3.56,
+        "std": 0.199
+      },
+      "tflops": {
+        "medyan": 44.81,
+        "en_iyi": 46.42
+      },
+      "vram_mib": 128,
+      "doldurma": "deterministik tam sayi (fp16)",
+      "nvml": {
+        "power_w": {
+          "ortalama": 44.96,
+          "en_yuksek": 48.95,
+          "ornek_sayisi": 4
+        },
+        "temp_c": {
+          "ortalama": 35.5,
+          "en_yuksek": 37,
+          "ornek_sayisi": 4
+        },
+        "clock_sm_mhz": {
+          "ortalama": 1807,
+          "en_yuksek": 1807,
+          "ornek_sayisi": 4
+        },
+        "util_gpu": {
+          "ortalama": 24.75,
+          "en_yuksek": 75,
+          "ornek_sayisi": 4
+        }
+      },
+      "sayisal_dogrulama": {
+        "max_rel_hata": 0,
+        "mean_rel_hata": 0,
+        "checksum_bagil": 0,
+        "tolerans_max": 0.0002,
+        "tolerans_mean": 0.00002,
+        "tolerans_checksum": 0.00002,
+        "gecti": true,
+        "ornek_got": 384,
+        "ornek_ref": 384,
+        "boyut": 256,
+        "durum": "tamam"
+      }
+    },
+    {
+      "ad": "bf16_fp32acc",
+      "durum": "tamam",
+      "aciklama": "BF16 girdi + FP32 biriktirme (ASIL YOL - unlock'tan etkilenir)",
+      "rol": "primary",
+      "boyut": 4096,
+      "tur_sayisi": 30,
+      "flop": 137438953472,
+      "sure_ms": {
+        "medyan": 2.784,
+        "en_iyi": 2.742,
+        "en_kotu": 3.296,
+        "std": 0.197
+      },
+      "tflops": {
+        "medyan": 49.36,
+        "en_iyi": 50.12
+      },
+      "vram_mib": 128,
+      "doldurma": "deterministik tam sayi (bf16)",
+      "nvml": {
+        "power_w": {
+          "ortalama": 52.28,
+          "en_yuksek": 52.28,
+          "ornek_sayisi": 3
+        },
+        "temp_c": {
+          "ortalama": 36,
+          "en_yuksek": 36,
+          "ornek_sayisi": 3
+        },
+        "clock_sm_mhz": {
+          "ortalama": 1972,
+          "en_yuksek": 1972,
+          "ornek_sayisi": 3
+        },
+        "util_gpu": {
+          "ortalama": 3,
+          "en_yuksek": 3,
+          "ornek_sayisi": 3
+        }
+      },
+      "sayisal_dogrulama": {
+        "max_rel_hata": 0,
+        "mean_rel_hata": 0,
+        "checksum_bagil": 0,
+        "tolerans_max": 0.0002,
+        "tolerans_mean": 0.00002,
+        "tolerans_checksum": 0.00002,
+        "gecti": true,
+        "ornek_got": 384,
+        "ornek_ref": 384,
+        "boyut": 256,
+        "durum": "tamam"
+      }
+    },
+    {
+      "ad": "tf32",
+      "durum": "tamam",
+      "aciklama": "TF32 girdi + FP32 biriktirme (ASIL YOL - unlock'tan etkilenir)",
+      "rol": "primary",
+      "boyut": 4096,
+      "tur_sayisi": 30,
+      "flop": 137438953472,
+      "sure_ms": {
+        "medyan": 5.481,
+        "en_iyi": 5.327,
+        "en_kotu": 5.914,
+        "std": 0.21
+      },
+      "tflops": {
+        "medyan": 25.07,
+        "en_iyi": 25.8
+      },
+      "vram_mib": 192,
+      "doldurma": "deterministik tam sayi (fp32)",
+      "nvml": {
+        "power_w": {
+          "ortalama": 63.64,
+          "en_yuksek": 63.64,
+          "ornek_sayisi": 6
+        },
+        "temp_c": {
+          "ortalama": 36,
+          "en_yuksek": 36,
+          "ornek_sayisi": 6
+        },
+        "clock_sm_mhz": {
+          "ortalama": 1972,
+          "en_yuksek": 1972,
+          "ornek_sayisi": 6
+        },
+        "util_gpu": {
+          "ortalama": 6,
+          "en_yuksek": 6,
+          "ornek_sayisi": 6
+        }
+      },
+      "sayisal_dogrulama": {
+        "max_rel_hata": 0,
+        "mean_rel_hata": 0,
+        "checksum_bagil": 0,
+        "tolerans_max": 0.0002,
+        "tolerans_mean": 0.00002,
+        "tolerans_checksum": 0.00002,
+        "gecti": true,
+        "ornek_got": 384,
+        "ornek_ref": 384,
+        "boyut": 256,
+        "durum": "tamam"
+      }
+    },
+    {
+      "ad": "fp16_fp16acc",
+      "durum": "tamam",
+      "aciklama": "FP16 girdi + FP16 biriktirme (KONTROL - degismemeli)",
+      "rol": "control",
+      "boyut": 4096,
+      "tur_sayisi": 30,
+      "flop": 137438953472,
+      "sure_ms": {
+        "medyan": 2.829,
+        "en_iyi": 2.625,
+        "en_kotu": 3.378,
+        "std": 0.216
+      },
+      "tflops": {
+        "medyan": 48.58,
+        "en_iyi": 52.35
+      },
+      "vram_mib": 96,
+      "doldurma": "deterministik tam sayi (fp16)",
+      "nvml": {
+        "power_w": {
+          "ortalama": 75.99,
+          "en_yuksek": 75.99,
+          "ornek_sayisi": 4
+        },
+        "temp_c": {
+          "ortalama": 37,
+          "en_yuksek": 37,
+          "ornek_sayisi": 4
+        },
+        "clock_sm_mhz": {
+          "ortalama": 1972,
+          "en_yuksek": 1972,
+          "ornek_sayisi": 4
+        },
+        "util_gpu": {
+          "ortalama": 5,
+          "en_yuksek": 5,
+          "ornek_sayisi": 4
+        }
+      },
+      "sayisal_dogrulama": {
+        "max_rel_hata": 0,
+        "mean_rel_hata": 0,
+        "checksum_bagil": 0,
+        "tolerans_max": 0.02,
+        "tolerans_mean": 0.002,
+        "tolerans_checksum": 0.002,
+        "gecti": true,
+        "ornek_got": 384,
+        "ornek_ref": 384,
+        "boyut": 256,
+        "durum": "tamam"
+      }
+    },
+    {
+      "ad": "fp32",
+      "durum": "tamam",
+      "aciklama": "Saf FP32 GEMM, TF32 kapali (KONTROL - degismemeli)",
+      "rol": "control",
+      "boyut": 4096,
+      "tur_sayisi": 30,
+      "flop": 137438953472,
+      "sure_ms": {
+        "medyan": 17.179,
+        "en_iyi": 16.647,
+        "en_kotu": 19.016,
+        "std": 0.432
+      },
+      "tflops": {
+        "medyan": 8,
+        "en_iyi": 8.26
+      },
+      "vram_mib": 192,
+      "doldurma": "deterministik tam sayi (fp32)",
+      "nvml": {
+        "power_w": {
+          "ortalama": 87.61,
+          "en_yuksek": 105.8,
+          "ornek_sayisi": 17
+        },
+        "temp_c": {
+          "ortalama": 41.65,
+          "en_yuksek": 44,
+          "ornek_sayisi": 17
+        },
+        "clock_sm_mhz": {
+          "ortalama": 1812.53,
+          "en_yuksek": 1837,
+          "ornek_sayisi": 17
+        },
+        "util_gpu": {
+          "ortalama": 64.24,
+          "en_yuksek": 100,
+          "ornek_sayisi": 17
+        }
+      },
+      "sayisal_dogrulama": {
+        "max_rel_hata": 0,
+        "mean_rel_hata": 0,
+        "checksum_bagil": 0,
+        "tolerans_max": 0.0002,
+        "tolerans_mean": 0.00002,
+        "tolerans_checksum": 0.00002,
+        "gecti": true,
+        "ornek_got": 384,
+        "ornek_ref": 384,
+        "boyut": 256,
+        "durum": "tamam"
+      }
+    }
+  ],
+  "uyarilar": [],
+  "fixture_note": "Post-unlock GEMM run, same machine. Hostname and local DLL paths redacted. provenance=measured.",
+  "fixture_source_file": "benchmark_baseline_unlock-tam_20261113-134357.json"
+}

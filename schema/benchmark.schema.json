@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/gpuqa/benchmark.schema.json",
+  "title": "GPU GEMM benchmark result",
+  "type": "object",
+  "required": [
+    "provenance",
+    "tool",
+    "tool_version",
+    "label",
+    "timestamp",
+    "protocol",
+    "results"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "provenance": {
+      "type": "string",
+      "description": "measured = gercek olcum; fixture/simulated = uretilmis veri. Rapor yalniz measured kabul eder.",
+      "enum": [
+        "measured",
+        "fixture",
+        "simulated"
+      ]
+    },
+    "provenance_note": {
+      "type": "string"
+    },
+    "provenance_detail": {
+      "type": "object",
+      "properties": {
+        "betik_dosyasi": {
+          "type": "string"
+        },
+        "betik_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$"
+        },
+        "betik_boyut": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool_version": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "tool": {
+      "type": "string"
+    },
+    "tool_version": {
+      "type": "string"
+    },
+    "lab": {
+      "type": "string"
+    },
+    "label": {
+      "type": "string"
+    },
+    "timestamp": {
+      "type": "string"
+    },
+    "timestamp_local": {
+      "type": "string"
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "aciklama": {
+          "type": "string"
+        },
+        "etiket": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "protocol": {
+      "type": "object",
+      "required": [
+        "gemm",
+        "size",
+        "iters",
+        "warmup",
+        "flop_formul"
+      ],
+      "properties": {
+        "gemm": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "iters": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "warmup": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "flop_formul": {
+          "type": "string"
+        },
+        "istatistik": {
+          "type": "string"
+        },
+        "zamanlama": {
+          "type": "string"
+        },
+        "test_verisi": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "results": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "ad",
+          "rol",
+          "flop",
+          "sure_ms",
+          "tflops"
+        ],
+        "properties": {
+          "ad": {
+            "type": "string"
+          },
+          "durum": {
+            "type": "string"
+          },
+          "aciklama": {
+            "type": "string"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "control"
+            ]
+          },
+          "boyut": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tur_sayisi": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "flop": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "sure_ms": {
+            "type": "object",
+            "required": [
+              "medyan"
+            ],
+            "properties": {
+              "medyan": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "en_iyi": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "en_kotu": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "std": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": true
+          },
+          "tflops": {
+            "type": "object",
+            "required": [
+              "medyan"
+            ],
+            "properties": {
+              "medyan": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "en_iyi": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "additionalProperties": true
+          },
+          "vram_mib": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "doldurma": {
+            "type": "string"
+          },
+          "nvml": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "sayisal_dogrulama": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "uyarilar": {
+      "type": "array"
+    }
+  }
+}
