@@ -233,11 +233,24 @@ class TestSemayaUygunluk(unittest.TestCase):
                 self.assertIn(alan, veri, f"{dosya.name}: {alan} eksik")
 
     def test_kisisel_veri_temizlenmis(self):
+        """Fixture'larin hicbir metin alaninda kullanici profili yolu kalmamali."""
+        def metinler(o):
+            if isinstance(o, str):
+                yield o
+            elif isinstance(o, dict):
+                for v in o.values():
+                    yield from metinler(v)
+            elif isinstance(o, list):
+                for v in o:
+                    yield from metinler(v)
+
         for dosya in (STOK, UNLOCK, BOZUK):
-            metin = dosya.read_text(encoding="utf-8")
-            self.assertNotIn("hostname", metin, f"{dosya.name}: hostname kalmis")
-            self.assertNotIn("C:\\Users", metin, f"{dosya.name}: kullanici yolu kalmis")
-            self.assertNotIn("oemm", metin, f"{dosya.name}: kullanici adi kalmis")
+            ham = dosya.read_text(encoding="utf-8")
+            self.assertNotIn("hostname", ham, f"{dosya.name}: hostname kalmis")
+            veri = json.loads(ham)
+            for s in metinler(veri):
+                self.assertNotIn("Users", s, f"{dosya.name}: kullanici profili yolu kalmis")
+                self.assertNotIn("AppData", s, f"{dosya.name}: yerel uygulama yolu kalmis")
 
 
 if __name__ == "__main__":

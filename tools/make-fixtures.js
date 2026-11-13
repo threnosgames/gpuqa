@@ -2,6 +2,8 @@
 // Fixture üretici: gerçek ölçüm JSON'larından kişisel alanları temizleyip fixture yazar.
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
+const KULLANICI = path.basename(os.homedir());
 const LAB = "D:\\AI_Cluster\\Games\\_gecici\\rtx3060-gpu-unlock-lab\\";
 const OUT = path.join(LAB, 'gpuqa', 'fixtures');
 
@@ -22,7 +24,7 @@ function scrub(o) {
     return r;
   }
   if (typeof o === 'string') {
-    if (o.includes('C:\\Users') || o.includes('oemm')) return '<redacted>';
+    if (o.includes('C:\\Users') || (KULLANICI && o.includes(KULLANICI))) return '<redacted>';
     return o;
   }
   return o;
