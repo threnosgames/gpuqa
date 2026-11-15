@@ -5,7 +5,15 @@ from __future__ import annotations
 
 from typing import List
 
-from .compare import Comparison, control_verdict, discriminates, environment_mismatches, same_boot
+from .compare import (
+    Comparison,
+    control_verdict,
+    discriminates,
+    environment_mismatches,
+    protocol_mismatches,
+    provenance_problems,
+    same_boot,
+)
 
 
 def _f(v, nd: int = 2, suffix: str = "") -> str:
@@ -19,7 +27,12 @@ def render_markdown(cmp: Comparison, baslik: str = "GPU Benchmark QA Report") ->
     satir: List[str] = []
     satir.append(f"# {baslik}")
     satir.append("")
-    satir.append(f"**Stok koşum:** {cmp.stok.label} ({cmp.stok.timestamp}) - dosya: {cmp.stok.yol.name}")
+    if cmp.coklu_stok_mu():
+        satir.append(f"**Stok koşum (çoklu, {len(cmp.stok_hepsi)} baseline):**")
+        for s in cmp.stok_hepsi:
+            satir.append(f"- {s.label} ({s.timestamp}) - dosya: {s.yol.name}")
+    else:
+        satir.append(f"**Stok koşum:** {cmp.stok.label} ({cmp.stok.timestamp}) - dosya: {cmp.stok.yol.name}")
     for u in cmp.unlock:
         satir.append(f"**Unlock koşum:** {u.label} ({u.timestamp}) - dosya: {u.yol.name}")
     satir.append("")
@@ -30,14 +43,18 @@ def render_markdown(cmp: Comparison, baslik: str = "GPU Benchmark QA Report") ->
 
     satir.append("## Oranlar")
     satir.append("")
-    basliklar = ["Yol", "Rol", "Stok TF"]
+    coklu = cmp.coklu_stok_mu()
+    basliklar = ["Yol", "Rol", "Stok TF" if not coklu else "Stok TF (min/medyan/maks)"]
     for u in cmp.unlock:
         basliklar.append(f"{u.label} TF")
     basliklar.append("Oran")
     satir.append("| " + " | ".join(basliklar) + " |")
     satir.append("|" + "|".join(["---"] * len(basliklar)) + "|")
     for ad, p in cmp.yollar.items():
-        hucre = [ad, p.rol or "-", _f(p.stok_tflops)]
+        stok_hucre = _f(p.stok_tflops)
+        if coklu:
+            stok_hucre = f"{_f(p.stok_min)} / {_f(p.stok_median)} / {_f(p.stok_max)}"
+        hucre = [ad, p.rol or "-", stok_hucre]
         for v in p.unlock_tflops:
             hucre.append(_f(v))
         if p.oran_min is not None and p.oran_max is not None:
@@ -59,6 +76,9 @@ def render_markdown(cmp: Comparison, baslik: str = "GPU Benchmark QA Report") ->
 
     satir.append("## Kontrol grupları")
     satir.append("")
+    satir.append(f"Uygulanan kontrol toleransı: ±{cmp.control_tolerance:.3f} "
+                 f"(|oran-1| bu sınırı aşarsa SAPMA sayılır)")
+    satir.append("")
     kv = control_verdict(cmp)
     if not kv:
         satir.append("Kontrol yolu bulunamadi - ayirt edici kanit kurulamaz.")
@@ -72,17 +92,17 @@ def render_markdown(cmp: Comparison, baslik: str = "GPU Benchmark QA Report") ->
     satir.append("## Uyaranlar")
     satir.append("")
     uyari = []
-    env = environment_mismatches(cmp)
-    uyari.extend(env)
+    uyari.extend(environment_mismatches(cmp))
+    uyari.extend(protocol_mismatches(cmp))
+    uyari.extend(provenance_problems(cmp))
     sb = same_boot(cmp)
     if sb is False:
-        uyari.append("stok ve unlock farkli boot/tarihte - ayni boot kiyasi degil")
+        uyari.append("kosum tarihleri farkli - boot kimligi bilinmiyor")
     elif sb is None:
         uyari.append("ayni boot olup olmadigi belirlenemedi (tarih alani eksik)")
-    if not uyari:
-        satir.append("- yok")
     else:
-        for u in uyari:
-            satir.append(f"- {u}")
+        uyari.append("kosum tarihleri ayni - boot kimligi bilinmiyor")
+    for u in uyari:
+        satir.append(f"- {u}")
     satir.append("")
     return "\n".join(satir)

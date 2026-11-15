@@ -6,8 +6,13 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # ubuntu-latest artik ubuntu-26.04'e cozuluyor; actions/python-versions
+    # Python 3.9 icin linux-26.04 paketi yayinlamiyor (yalniz 22.04/24.04).
+    # 3.9 matriste kalsin diye runner imaji 24.04'e sabitlendi.
+    runs-on: ubuntu-24.04
     strategy:
+      # Bir bacak cokerken digerlerini iptal etme; surum bazli sonuc gorunsun.
+      fail-fast: false
       matrix:
         python-version: ["3.9", "3.11", "3.12"]
     steps:

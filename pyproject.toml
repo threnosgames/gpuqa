@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gpuqa"
-version = "0.1.0"
+version = "0.2.0"
 description = "Independent verification and comparison of GPU GEMM benchmark evidence"
 readme = "README.md"
 requires-python = ">=3.9"
