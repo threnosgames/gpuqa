@@ -5,8 +5,16 @@ Format follows Keep a Changelog, and this project adheres to Semantic Versioning
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-09
+
 ### Added
 
+- **Two-card GEMM fixtures** from one boot with both cards unlocked:
+  `fixtures/rtx3090/unlocked-twocard.json` and `fixtures/rtx3060-ikikart/unlocked.json`
+  (RTX 3060 on PCIe 3.0 x4). 3090 ×1.77–1.93, 3060 ×1.87–2.10, control paths flat.
+- Tests: two-card discriminative verdicts and a check that each file's telemetry comes
+  from the measured card (name, PCIe width, one visible CUDA device). 66 tests total.
+- CI validates and compares the two-card fixtures.
 - **Release workflow** (`.github/workflows/release.yml`): when the version in
   `pyproject.toml` changes on `master`, the `v<version>` tag and GitHub release are
   created automatically. Notes come from `docs/releases/v<version>.md` or this file.

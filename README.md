@@ -92,6 +92,8 @@ Her `results[]` kaydı: `ad`, `rol` (`primary`/`control`), `flop`, `sure_ms.medy
 | `fixtures/corrupt_impossible.json` | **Kasıtlı bozuk**: 1396 TFLOPS. Negatif test için |
 | `fixtures/rtx3090/stock.json` | RTX 3090, unlock öncesi gerçek ölçüm (300 tur) |
 | `fixtures/rtx3090/unlocked-set2.json`, `unlocked-set3.json` | Aynı makine, unlock sonrası iki gerçek ölçüm (300 tur) |
+| `fixtures/rtx3090/unlocked-twocard.json` | 3090, ikinci kart takılıyken, unlock sonrası (300 tur) |
+| `fixtures/rtx3060-ikikart/unlocked.json` | 3060, ikinci kart olarak (x4), unlock sonrası (300 tur) |
 
 Fixture'lar gerçek ölçümlerdir; hostname ve yerel DLL yolları temizlenmiştir.
 Üretici betik: `tools/make-fixtures.js`.
@@ -142,25 +144,46 @@ Notlar (gizlenmeden):
 
 ### İki kart birlikte: RTX 3090 + RTX 3060 — 9 Aralık 2026
 
-Aynı makineye ikinci kart olarak RTX 3060 (GA106, MSI) takıldı (PCIe 3.0 x4, ayrı PSU).
-`tx-select-bdf.txt` işareti olmadan v2.2.1 iki kartı sırayla işledi. Açılış kaydının özeti:
+Aynı makineye ikinci kart olarak MSI RTX 3060 (GA106) takıldı: PCIe 3.0 x4, ayrı PSU.
+`tx-select-bdf.txt` işareti olmadan v2.2.1 iki kartı tek açılışta sırayla işledi. Açılış kaydı:
 
 | Kart | Varlık ailesi | Seçici sonucu | Sonuç |
 |---|---|---|---|
 | 10de:2204 RTX 3090 @01:00.0 | ga102 | SS0=0x88888888 SS1=0x8 | transaction complete |
 | 10de:2504 RTX 3060 @03:00.0 | ga102 | SS0=0x88888888 SS1=0x8 | transaction complete |
 
-"multi-GPU pass complete (2 target(s): 2 attempted, 0 skipped)". Windows açıldı, iki kart da
-görünüyor, bu açılışta WHEA / TDR / BugCheck kaydı yok.
-**Bu, yalnız açılış kaydına dayanır. İki kartlı düzende GEMM ölçümü henüz yapılmadı;**
-sonuç geldiğinde fixture olarak eklenecek. Not: GA106 kartı da `ga102` adlı aynı varlık
-dosyalarıyla işleniyor; "ga102 dosyaları yalnız 3090 içindir" varsayımı yanlıştır.
+"multi-GPU pass complete (2 target(s): 2 attempted, 0 skipped)". GA106 kartı da `ga102`
+adlı aynı varlık dosyalarıyla işleniyor; "ga102 dosyaları yalnız 3090 içindir" varsayımı yanlıştır.
+
+Aynı açılışta iki kart da ölçüldü (300 tur). Kart `CUDA_DEVICE_ORDER=PCI_BUS_ID` +
+`CUDA_VISIBLE_DEVICES` ile seçildi. Ölçüm betiğinin telemetrisi (NVML, nvidia-smi) eskiden
+hep 0 numaralı kartı okuyordu; `1.0.1-mgpu` kopyası ölçülen kartı okur, GEMM kodu aynıdır.
+Her dosyada kart adı ve PCIe genişliği testle doğrulanır.
+
+    python -m gpuqa compare --stok fixtures/rtx3090/stock.json --unlock fixtures/rtx3090/unlocked-twocard.json
+    python -m gpuqa compare --stok fixtures/stock.json --unlock fixtures/rtx3060-ikikart/unlocked.json
+
+| Yol | 3090 stok | 3090 unlock (iki kart) | Oran | 3060 stok* | 3060 unlock (iki kart, x4) | Oran |
+|---|---:|---:|---|---:|---:|---|
+| fp16_fp32acc | 69.42 | 123.18 | ×1.774 | 25.83 | 48.21 | ×1.866 |
+| bf16_fp32acc | 69.35 | 129.51 | ×1.868 | 25.57 | 49.88 | ×1.951 |
+| tf32 | 33.79 | 65.23 | ×1.930 | 12.26 | 25.71 | ×2.096 |
+| fp16_fp16acc (kontrol) | 133.13 | 131.04 | ×0.984 | 47.89 | 47.54 | ×0.993 |
+| fp32 (kontrol) | 23.59 | 24.88 | ×1.055 | 7.85 | 8.20 | ×1.044 |
+
+Hüküm: iki kart için de **ayırt edici: EVET**, kontrol yolları düz.
+
+- İkinci kart 3090'ın kazancını düşürmedi: tek kartlı ölçümle (×1,67–1,93) aynı aralık.
+- 3060'ın x4 bağlantısı GEMM hızını etkilemedi: hesap kartın içinde döner, veri yolu kullanılmaz.
+- \* **3060 stok değeri bu makinede değil.** Aynı kartın (aynı VBIOS) Ekim ölçümü: başka
+  anakart, PCIe x16, sürücü 621.01. gpuqa sürücü farkını uyarı olarak yazar. Bu makinede
+  kilitsiz bir açılışta 3060 stok ölçümü sonra eklenecek.
 
 ## Testler
 
     python -m unittest discover -s tests -v
 
-63 test: yükleme/şema, yeniden hesap, makulluk, karşılaştırma, kontrol grubu mantığı,
+66 test: yükleme/şema, yeniden hesap, makulluk, karşılaştırma, kontrol grubu mantığı,
 rapor üretimi ve kişisel veri temizliği.
 
 ## Neyi yapmaz
@@ -279,5 +302,7 @@ all at the same protocol (4096³, 300 iterations). Primary paths rose ×1.67–1
 while both control paths stayed within ±10 % (discriminative: yes). Run `validate`
 with `--max-tflops 285`: the card's FP16-accumulate control path is ~133 TF at stock,
 above the 100 TF default chosen for the RTX 3060. A two-card boot (3090 + 3060) on
-9 Dec 2026 completed the unlock transaction on both cards per the loader log; GEMM
-numbers for that setup are not measured yet.
+9 Dec 2026 completed the unlock transaction on both cards; GEMM runs in the same
+boot gave ×1.77–1.93 on the 3090 and ×1.87–2.10 on the 3060 (PCIe 3.0 x4) with flat
+control paths. The 3060 stock reference is the same card measured in October on
+another board and driver; gpuqa reports the driver difference.
