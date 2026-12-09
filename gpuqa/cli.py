@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from typing import List, Optional
 
+from . import __version__
 from .compare import compare, control_verdict
 from .model import (
     DEFAULT_MAX_PLAUSIBLE_TFLOPS,
@@ -133,7 +134,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="gpuqa",
         description="GPU GEMM benchmark kanitlarini bagimsiz dogrula ve karsilastir.",
     )
-    p.add_argument("--version", action="version", version="gpuqa 0.2.0")
+    p.add_argument("--version", action="version", version=f"gpuqa {__version__}")
     sub = p.add_subparsers(dest="komut", required=True)
 
     v = sub.add_parser("validate", help="JSON'u dogrula, aritmetigi ve makullugu kontrol et")
