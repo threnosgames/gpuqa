@@ -5,6 +5,16 @@ Format follows Keep a Changelog, and this project adheres to Semantic Versioning
 
 ## [Unreleased]
 
+### Added
+
+- **RTX 3090 (GA102) fixtures** in `fixtures/rtx3090/`: one stock and two unlocked
+  real measurements at equal protocol (4096³, 300 iterations). Hostname and local DLL
+  paths removed. Result: primary paths ×1.67–1.93, control paths flat, discriminative.
+- **`tests/test_rtx3090.py`**: 5 tests (provenance, arithmetic, plausibility with
+  `--max-tflops 285`, discriminative verdict, personal-data scrub). 63 tests total.
+- README: RTX 3090 section, including the non-discriminative cold first set and the
+  9 Dec 2026 two-card (3090 + 3060) loader result, which is not yet backed by GEMM data.
+
 ## [0.2.0] - 2026-11-15
 
 ### Added

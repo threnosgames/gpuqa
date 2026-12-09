@@ -90,6 +90,8 @@ Her `results[]` kaydı: `ad`, `rol` (`primary`/`control`), `flop`, `sure_ms.medy
 | `fixtures/stock.json` | RTX 3060, unlock öncesi gerçek ölçüm (5 yol) |
 | `fixtures/unlocked.json` | Aynı makine, unlock sonrası gerçek ölçüm (5 yol) |
 | `fixtures/corrupt_impossible.json` | **Kasıtlı bozuk**: 1396 TFLOPS. Negatif test için |
+| `fixtures/rtx3090/stock.json` | RTX 3090, unlock öncesi gerçek ölçüm (300 tur) |
+| `fixtures/rtx3090/unlocked-set2.json`, `unlocked-set3.json` | Aynı makine, unlock sonrası iki gerçek ölçüm (300 tur) |
 
 Fixture'lar gerçek ölçümlerdir; hostname ve yerel DLL yolları temizlenmiştir.
 Üretici betik: `tools/make-fixtures.js`.
@@ -107,11 +109,58 @@ BF16/FP32acc 1,80× bulundu. TF32 için eş protokollü stok ölçümü eksik.
 | fp16_fp16acc (kontrol) | 47.89 | 48.58 | ×1.014 |
 | fp32 (kontrol) | 7.85 | 8.00 | ×1.019 |
 
+## İkinci örnek: RTX 3090 (GA102) — 8 Aralık 2026
+
+Zotac RTX 3090 Trinity · ASUS TUF B360-PRO GAMING (BIOS 3101) · i7-9700KF · PCIe 3.0 x16 ·
+sürücü 610.88 · VBIOS 94.02.42.80.1f · güç sınırı 350 W · nv-uefi-unlocker v2.2.1.
+Stok ve unlock aynı betik, aynı protokol: 4096³, **300 tur**, 5 ısınma. Bu kez protokol eşit.
+
+    python -m gpuqa validate --strict --max-tflops 285 fixtures/rtx3090/*.json
+    python -m gpuqa compare --stok fixtures/rtx3090/stock.json \
+        --unlock fixtures/rtx3090/unlocked-set2.json --unlock fixtures/rtx3090/unlocked-set3.json
+
+| Yol | Stok | Unlock (set 2 / set 3) | Oran |
+|---|---:|---:|---|
+| fp16_fp32acc | 69.42 | 118.79 / 116.20 | ×1.674–1.711 |
+| bf16_fp32acc | 69.35 | 129.48 / 130.26 | ×1.866–1.879 |
+| tf32 | 33.79 | 65.31 / 65.33 | ×1.932–1.933 |
+| fp16_fp16acc (kontrol) | 133.13 | 131.96 / 131.95 | ×0.990 |
+| fp32 (kontrol) | 23.59 | 25.08 / 25.07 | ×1.063 |
+
+Hüküm: **ayırt edici: EVET**, iki kontrol yolu da ±%10 içinde düz.
+
+Notlar (gizlenmeden):
+
+- **`--max-tflops 285` gerekli.** 3090'ın FP16 biriktirmeli kontrol yolu stokta zaten ~133 TF;
+  varsayılan 100 TF eşiği 3060 için seçildi ve bu kartta yanlış alarm verir.
+- **İlk set (açılıştan 55 sn sonra) ayırt edici çıkmadı.** Kart soğuk başladı: kontrol yolu
+  ~1740 MHz'de ×0,87–0,90 düştü. Set 2'de saat 1950–1980 MHz'e döndü ve kontrol yolu düzeldi.
+  Ham set 1 depoda değil; ölçüm notu bu yüzden "açılıştan ~2 dk sonra ölç" der.
+- Set 3 açılıştan ~11 dk sonra: aynı oranlar. Sürücü kilidi geri getirmedi.
+- Bu anakart (ASUS TUF B360-PRO GAMING) için bilinen ilk kayıt: siyah ekran ya da donma olmadı.
+- Hız güç tavanında sınırlı: en çok ~282 W ölçüldü, sınır 350 W.
+
+### İki kart birlikte: RTX 3090 + RTX 3060 — 9 Aralık 2026
+
+Aynı makineye ikinci kart olarak RTX 3060 (GA106, MSI) takıldı (PCIe 3.0 x4, ayrı PSU).
+`tx-select-bdf.txt` işareti olmadan v2.2.1 iki kartı sırayla işledi. Açılış kaydının özeti:
+
+| Kart | Varlık ailesi | Seçici sonucu | Sonuç |
+|---|---|---|---|
+| 10de:2204 RTX 3090 @01:00.0 | ga102 | SS0=0x88888888 SS1=0x8 | transaction complete |
+| 10de:2504 RTX 3060 @03:00.0 | ga102 | SS0=0x88888888 SS1=0x8 | transaction complete |
+
+"multi-GPU pass complete (2 target(s): 2 attempted, 0 skipped)". Windows açıldı, iki kart da
+görünüyor, bu açılışta WHEA / TDR / BugCheck kaydı yok.
+**Bu, yalnız açılış kaydına dayanır. İki kartlı düzende GEMM ölçümü henüz yapılmadı;**
+sonuç geldiğinde fixture olarak eklenecek. Not: GA106 kartı da `ga102` adlı aynı varlık
+dosyalarıyla işleniyor; "ga102 dosyaları yalnız 3090 içindir" varsayımı yanlıştır.
+
 ## Testler
 
     python -m unittest discover -s tests -v
 
-58 test: yükleme/şema, yeniden hesap, makulluk, karşılaştırma, kontrol grubu mantığı,
+63 test: yükleme/şema, yeniden hesap, makulluk, karşılaştırma, kontrol grubu mantığı,
 rapor üretimi ve kişisel veri temizliği.
 
 ## Neyi yapmaz
@@ -221,3 +270,14 @@ ratio range, plus the effective control tolerance.
 - It cannot verify that a measurement was honestly produced — only that it is
   internally consistent, physically plausible and fairly compared.
 - It does not measure, does not benchmark, and does not modify any system.
+
+### Second example: RTX 3090 (GA102)
+
+`fixtures/rtx3090/` holds a real stock run and two real unlocked runs from a Zotac
+RTX 3090 on an ASUS TUF B360-PRO GAMING (driver 610.88, nv-uefi-unlocker v2.2.1),
+all at the same protocol (4096³, 300 iterations). Primary paths rose ×1.67–1.93
+while both control paths stayed within ±10 % (discriminative: yes). Run `validate`
+with `--max-tflops 285`: the card's FP16-accumulate control path is ~133 TF at stock,
+above the 100 TF default chosen for the RTX 3060. A two-card boot (3090 + 3060) on
+9 Dec 2026 completed the unlock transaction on both cards per the loader log; GEMM
+numbers for that setup are not measured yet.
