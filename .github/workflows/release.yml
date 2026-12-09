@@ -1,0 +1,44 @@
+name: release
+
+# Surum numarasi (pyproject.toml) degisip master'a gelince v<surum> etiketini ve
+# GitHub surum sayfasini olusturur. Ayni surum zaten varsa hicbir sey yapmaz.
+# Surum notu: docs/releases/v<surum>.md varsa o; yoksa CHANGELOG.md'deki bolum.
+on:
+  push:
+    branches: [master]
+    paths:
+      - pyproject.toml
+      - docs/releases/**
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read version
+        id: v
+        run: |
+          VER=$(python3 -c 'import tomllib;print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
+      - name: Create tag and release if missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.v.outputs.ver }}
+        run: |
+          TAG="v$VER"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG zaten var, atlandi."
+            exit 0
+          fi
+          NOTES="docs/releases/$TAG.md"
+          if [ ! -f "$NOTES" ]; then
+            awk -v v="$VER" 'index($0, "## [" v "]")==1 {f=1; next} f && /^## \[/ {exit} f' CHANGELOG.md > /tmp/notes.md
+            NOTES=/tmp/notes.md
+          fi
+          test -s "$NOTES" || { echo "Surum notu bos: $TAG" >&2; exit 1; }
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "gpuqa $VER" --notes-file "$NOTES"
