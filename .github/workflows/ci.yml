@@ -32,6 +32,12 @@ jobs:
         run: python -m gpuqa validate --strict --max-tflops 285 fixtures/rtx3090/stock.json fixtures/rtx3090/unlocked-set2.json fixtures/rtx3090/unlocked-set3.json
       - name: Compare RTX 3090 fixtures
         run: python -m gpuqa compare --stok fixtures/rtx3090/stock.json --unlock fixtures/rtx3090/unlocked-set2.json --unlock fixtures/rtx3090/unlocked-set3.json
+      - name: Validate two-card fixtures
+        run: python -m gpuqa validate --strict --max-tflops 285 fixtures/rtx3090/unlocked-twocard.json fixtures/rtx3060-ikikart/unlocked.json
+      - name: Compare two-card fixtures
+        run: |
+          python -m gpuqa compare --stok fixtures/rtx3090/stock.json --unlock fixtures/rtx3090/unlocked-twocard.json
+          python -m gpuqa compare --stok fixtures/stock.json --unlock fixtures/rtx3060-ikikart/unlocked.json
       - name: Corrupt fixture must fail
         run: |
           if python -m gpuqa validate fixtures/corrupt_impossible.json; then

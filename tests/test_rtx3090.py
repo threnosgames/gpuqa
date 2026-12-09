@@ -12,7 +12,10 @@ KOK = Path(__file__).resolve().parent.parent
 D = KOK / "fixtures" / "rtx3090"
 STOK = D / "stock.json"
 UNLOCKS = [D / "unlocked-set2.json", D / "unlocked-set3.json"]
-HEPSI = [STOK, *UNLOCKS]
+IKIKART_3090 = D / "unlocked-twocard.json"
+IKIKART_3060 = KOK / "fixtures" / "rtx3060-ikikart" / "unlocked.json"
+STOK_3060 = KOK / "fixtures" / "stock.json"
+HEPSI = [STOK, *UNLOCKS, IKIKART_3090, IKIKART_3060]
 
 # RTX 3090 yogun FP16 Tensor tepesi ~142 TF; 100 TF varsayilan esigi bu kart icin dar.
 MAX_3090 = 285.0
@@ -39,6 +42,23 @@ class TestRtx3090(unittest.TestCase):
     def test_ayirt_edici(self):
         cmp = compare(load_benchmark(STOK), [load_benchmark(p) for p in UNLOCKS])
         self.assertTrue(discriminates(cmp))
+
+    def test_ikikart_3090_ayirt_edici(self):
+        cmp = compare(load_benchmark(STOK), [load_benchmark(IKIKART_3090)])
+        self.assertTrue(discriminates(cmp))
+
+    def test_ikikart_3060_ayirt_edici(self):
+        cmp = compare(load_benchmark(STOK_3060), [load_benchmark(IKIKART_3060)])
+        self.assertTrue(discriminates(cmp))
+
+    def test_ikikart_dogru_kart_olculdu(self):
+        """Iki kartli sistemde telemetri olculen kartin kendisinden gelmeli."""
+        for p, ad, genislik in ((IKIKART_3090, "RTX 3090", "16"), (IKIKART_3060, "RTX 3060", "4")):
+            env = json.loads(p.read_text(encoding="utf-8"))["environment"]
+            self.assertIn(ad, env["nvidia_smi"]["gpu"]["name"], p.name)
+            self.assertIn(ad, env["nvml"]["gpu_adi"], p.name)
+            self.assertEqual(env["nvidia_smi"]["gpu"]["pcie.link.width.current"], genislik, p.name)
+            self.assertEqual(env["cuda_device_sayisi"], 1, p.name)
 
     def test_kisisel_veri_temizlenmis(self):
         for p in HEPSI:
