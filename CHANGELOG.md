@@ -5,6 +5,13 @@ Format follows Keep a Changelog, and this project adheres to Semantic Versioning
 
 ## [Unreleased]
 
+### Added
+
+- **Release workflow** (`.github/workflows/release.yml`): when the version in
+  `pyproject.toml` changes on `master`, the `v<version>` tag and GitHub release are
+  created automatically. Notes come from `docs/releases/v<version>.md` or this file.
+- CI now validates and compares the RTX 3090 fixtures as well.
+
 ## [0.2.1] - 2026-12-09
 
 ### Added
