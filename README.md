@@ -177,7 +177,8 @@ Hüküm: iki kart için de **ayırt edici: EVET**, kontrol yolları düz.
 - 3060'ın x4 bağlantısı GEMM hızını etkilemedi: hesap kartın içinde döner, veri yolu kullanılmaz.
 - \* **3060 stok değeri bu makinede değil.** Aynı kartın (aynı VBIOS) Ekim ölçümü: başka
   anakart, PCIe x16, sürücü 621.01. gpuqa sürücü farkını uyarı olarak yazar. Bu makinede
-  kilitsiz bir açılışta 3060 stok ölçümü sonra eklenecek.
+  ayrı bir kilitsiz 3060 ölçümü planlanmıyor; kontrol yollarının düz kalması (×0,99 / ×1,04)
+  oranın sürücü ya da saat farkından gelmediğini destekler.
 
 ## Testler
 
